@@ -239,6 +239,8 @@ body.ready #loader { opacity: 0; visibility: hidden; }
 /* ---------- footer ---------- */
 footer { background: var(--deep); color: var(--cream); text-align: center; padding: 14vh 20px 8vh; display: grid; justify-items: center; gap: 18px; }
 footer .logo.big { width: clamp(160px, 22vw, 300px); }
+footer .ig-link { color: var(--cream); text-decoration: none; border: 1px solid rgba(253,224,206,.4); padding: 10px 20px; border-radius: 99px; font-size: 14px; }
+footer .ig-link:hover { background: var(--cream); color: var(--deep); }
 footer .script { font-size: clamp(28px, 4vw, 48px); color: var(--gold); }
 
 /* ---------- cart pill + toast ---------- */

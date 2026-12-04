@@ -6,6 +6,7 @@
 
 // ---- Thông tin liên hệ: điền link thật vào đây (để trống = ẩn nút) ----
 const CONTACT = {
+  instagram: 'hunny.bakee', // tên tài khoản Instagram (không có @)
   messenger: '', // ví dụ 'https://m.me/hunnybake'
   zalo: '',      // ví dụ 'https://zalo.me/0900000000'
   phone: '',     // ví dụ '0900000000'
@@ -263,18 +264,28 @@ function orderText() {
 }
 
 const toast = msg => { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2400); };
+const igDM = CONTACT.instagram && `https://ig.me/m/${CONTACT.instagram}`;
+if (igDM) $('#copy-order').textContent = 'Sao chép đơn & nhắn Instagram';
 $('#copy-order').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(orderText()); toast('Đã sao chép đơn — dán vào tin nhắn gửi Hunny nhé!'); }
-  catch { prompt('Sao chép đơn hàng:', orderText()); }
+  // open the DM window first (still inside the click gesture), then copy the order
+  const win = igDM ? window.open(igDM, '_blank') : null;
+  if (win) win.opener = null;
+  try {
+    await navigator.clipboard.writeText(orderText());
+    toast(igDM ? 'Đã sao chép đơn — dán vào tin nhắn Instagram gửi @' + CONTACT.instagram : 'Đã sao chép đơn — dán vào tin nhắn gửi Hunny nhé!');
+  } catch { prompt('Sao chép đơn hàng rồi dán vào tin nhắn:', orderText()); }
+  if (igDM && !win) location.href = igDM;
 });
 
 const links = [
+  CONTACT.instagram && `<a href="https://www.instagram.com/${CONTACT.instagram}/" target="_blank" rel="noopener">Instagram @${CONTACT.instagram}</a>`,
   CONTACT.messenger && `<a href="${CONTACT.messenger}" target="_blank" rel="noopener">Messenger</a>`,
   CONTACT.zalo && `<a href="${CONTACT.zalo}" target="_blank" rel="noopener">Zalo</a>`,
   CONTACT.phone && `<a href="tel:${CONTACT.phone}">Gọi ${CONTACT.phone}</a>`,
 ].filter(Boolean);
 $('#contacts').innerHTML = links.join('');
-if (links.length) $('#contact-note').textContent = 'Bấm "Sao chép đơn hàng", rồi dán vào tin nhắn gửi Hunny. Hunny sẽ xác nhận lịch giao & phí ship.';
+if (igDM) $('#contact-note').textContent = 'Bấm nút trên: đơn được sao chép và Instagram @' + CONTACT.instagram + ' mở ra — dán đơn vào tin nhắn rồi gửi. Hunny sẽ xác nhận lịch giao & phí ship.';
+else if (links.length) $('#contact-note').textContent = 'Bấm "Sao chép đơn hàng", rồi dán vào tin nhắn gửi Hunny. Hunny sẽ xác nhận lịch giao & phí ship.';
 
 // hide pill while the order section is on screen
 let nearOrder = false;
