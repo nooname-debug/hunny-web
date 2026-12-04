@@ -144,6 +144,11 @@ body.ready .hero-copy > * { opacity: 1; transform: none; }
 .scroll-hint i { width: 1px; height: 46px; background: linear-gradient(var(--cream), transparent); animation: drip 2.4s var(--ease) infinite; transform-origin: top; }
 @keyframes drip { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
 .hero-fade { position: absolute; inset: 0; background: #150307; opacity: 0; pointer-events: none; }
+@media (min-width: 701px) and (max-aspect-ratio: 5/6) {
+  .hero-cookie { width: min(64vw, 48svh); }
+  .hero-title { place-content: start center; padding-top: 14svh; }
+  .hero-title .l2 { bottom: 19svh; }
+}
 @media (max-width: 700px) {
   .hero-cookie { width: 78vw; transform: translate(-50%, -58%); }
   .hero-title { place-content: start center; padding-top: 17svh; }
