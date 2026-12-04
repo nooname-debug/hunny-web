@@ -8,18 +8,13 @@
   <meta name="theme-color" content="#3A0A12">
   <meta property="og:title" content="Hunny has come — Christmas Menu">
   <meta property="og:description" content="Bánh gừng thủ công cho mùa Giáng Sinh. 10 hình bánh, từ 11k.">
-  <meta property="og:image" content="assets/photos/hunny-product-01-gingerbread-man.jpg">
+  <meta property="og:image" content="assets/photos/hunny-product-01-gingerbread-man.webp">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,300;1,9..144,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <script type="importmap">
-    { "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-    } }
-  </script>
+  <link rel="preload" as="image" href="assets/hero/hinh-nhan.webp">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
@@ -39,15 +34,23 @@
 
 <main id="top">
 
-  <!-- 1 · HERO: Three.js gingerbread -->
-  <section id="hero" class="pin" style="--h:260vh">
+  <!-- 1 · HERO: GPT product images, layered parallax -->
+  <section id="hero" class="pin" style="--h:240vh">
     <div class="sticky">
       <div class="hero-bg"></div>
+      <canvas id="snow" aria-hidden="true"></canvas>
       <h1 class="hero-title" aria-label="Hunny has come.">
-        <span class="l1">Hunny</span>
-        <span class="l2"><em>has come.</em></span>
+        <span class="l1" aria-hidden="true">Hunny</span>
+        <span class="l2" aria-hidden="true"><em>has come.</em></span>
       </h1>
-      <canvas id="gl"></canvas>
+      <div class="hero-stage" aria-hidden="true">
+        <div class="fl" data-depth="1.15" data-rot="-12" style="--x:12%;--y:70%;--w:clamp(110px,19vmin,260px)"><img src="assets/hero/cay-thong.webp" alt=""></div>
+        <div class="fl soft m-snow" data-depth="0.45" data-rot="18" style="--x:83%;--y:21%;--w:clamp(80px,12vmin,170px)"><img src="assets/hero/bong-tuyet.webp" alt=""></div>
+        <div class="fl m-star" data-depth="0.85" data-rot="14" style="--x:17%;--y:23%;--w:clamp(90px,14vmin,200px)"><img src="assets/hero/ngoi-sao.webp" alt=""></div>
+        <div class="fl" data-depth="0.7" data-rot="-22" style="--x:88%;--y:68%;--w:clamp(80px,13vmin,190px)"><img src="assets/hero/keo-gay.webp" alt=""></div>
+        <div class="fl soft far" data-depth="0.3" data-rot="10" style="--x:66%;--y:12%;--w:clamp(56px,8vmin,120px)"><img src="assets/hero/gang-tay.webp" alt=""></div>
+        <div class="hero-cookie"><div class="bob"><img src="assets/hero/hinh-nhan.webp" alt="Bánh gừng Hình nhân của Hunny" fetchpriority="high"></div></div>
+      </div>
       <div class="hero-copy">
         <p class="eyebrow">Christmas batch · 2026</p>
         <p class="lede">Bánh gừng thủ công, vẽ icing bằng tay.<br>Nhỏ xinh, giòn thơm — cho mùa Giáng Sinh.</p>
@@ -140,21 +143,21 @@
     </div>
     <div class="cols">
       <div class="col" data-speed="-0.12">
-        <img src="assets/photos/hunny-product-01-gingerbread-man.jpg" alt="Bánh gừng hình người" loading="lazy">
-        <img src="assets/photos/hunny-photo-01-green-milk-bath.jpg" alt="Bánh gừng và sữa" loading="lazy">
-        <img src="assets/photos/hunny-product-05-star.jpg" alt="Bánh ngôi sao" loading="lazy">
-        <img src="assets/photos/hunny-product-08-snowman.jpg" alt="Bánh người tuyết" loading="lazy">
+        <img src="assets/photos/hunny-product-01-gingerbread-man.webp" alt="Bánh gừng hình người" loading="lazy">
+        <img src="assets/photos/hunny-photo-01-green-milk-bath.webp" alt="Bánh gừng và sữa" loading="lazy">
+        <img src="assets/photos/hunny-product-05-star.webp" alt="Bánh ngôi sao" loading="lazy">
+        <img src="assets/photos/hunny-product-08-snowman.webp" alt="Bánh người tuyết" loading="lazy">
       </div>
       <div class="col" data-speed="0.1">
-        <img src="assets/photos/hunny-product-02-christmas-tree.jpg" alt="Bánh cây thông" loading="lazy">
-        <img src="assets/photos/hunny-photo-02-green-gift-bags.jpg" alt="Túi quà bánh gừng" loading="lazy">
-        <img src="assets/photos/hunny-product-06-bell.jpg" alt="Bánh chuông" loading="lazy">
+        <img src="assets/photos/hunny-product-02-christmas-tree.webp" alt="Bánh cây thông" loading="lazy">
+        <img src="assets/photos/hunny-photo-02-green-gift-bags.webp" alt="Túi quà bánh gừng" loading="lazy">
+        <img src="assets/photos/hunny-product-06-bell.webp" alt="Bánh chuông" loading="lazy">
       </div>
       <div class="col" data-speed="-0.2">
-        <img src="assets/photos/hunny-product-03-santa-mitten.jpg" alt="Bánh găng tay" loading="lazy">
-        <img src="assets/photos/hunny-photo-03-burgundy-milk-trees-fixed.jpg" alt="Bánh cây thông với sữa" loading="lazy">
-        <img src="assets/photos/hunny-product-04-snowflake.jpg" alt="Bánh bông tuyết" loading="lazy">
-        <img src="assets/photos/hunny-product-07-candy-cane.jpg" alt="Bánh kẹo gậy" loading="lazy">
+        <img src="assets/photos/hunny-product-03-santa-mitten.webp" alt="Bánh găng tay" loading="lazy">
+        <img src="assets/photos/hunny-photo-03-burgundy-milk-trees-fixed.webp" alt="Bánh cây thông với sữa" loading="lazy">
+        <img src="assets/photos/hunny-product-04-snowflake.webp" alt="Bánh bông tuyết" loading="lazy">
+        <img src="assets/photos/hunny-product-07-candy-cane.webp" alt="Bánh kẹo gậy" loading="lazy">
       </div>
     </div>
   </section>
@@ -201,6 +204,6 @@
 <a href="#order" class="cart-pill" id="cart-pill"><span id="pill-qty">0</span> chiếc · <b id="pill-total">0đ</b></a>
 <div class="toast" id="toast"></div>
 
-<script type="module" src="main.js"></script>
+<script type="module" src="main.js?v=3"></script>
 </body>
 </html>

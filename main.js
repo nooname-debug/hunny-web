@@ -42,7 +42,7 @@ class FrameSeq {
     this.frames = new Array(count).fill(null);
     this.loaded = 0;
   }
-  src(i) { return `assets/frames/${this.name}/${String(i + 1).padStart(3, '0')}.jpg`; }
+  src(i) { return `assets/frames/${this.name}/${String(i + 1).padStart(3, '0')}.webp`; }
   // coarse-to-fine order: every 8th frame first, then 4th, 2nd, rest
   order() {
     const seen = new Set(), out = [];
@@ -112,7 +112,7 @@ function renderScene(s) {
   const r = s.el.getBoundingClientRect();
   if (r.bottom < -50 || r.top > innerHeight + 50) return;
   const target = progressOf(s.el);
-  s.p += (target - s.p) * 0.2;
+  s.p += (target - s.p) * 0.35;
   if (Math.abs(target - s.p) < 0.0005) s.p = target;
   const p = s.p;
 
@@ -125,8 +125,9 @@ function renderScene(s) {
     s.lastImg = img;
   }
   // frame zooms in as the scene enters, eases out as it leaves
-  const enter = smooth(0, 0.12, p), leave = smooth(0.9, 1, p);
-  s.frame.style.setProperty('--s', (0.86 + 0.14 * enter - 0.06 * leave).toFixed(4));
+  const enter = smooth(0, 0.14, p), leave = smooth(0.9, 1, p);
+  s.frame.style.setProperty('--s', (0.96 + 0.04 * enter - 0.03 * leave).toFixed(4));
+  s.frame.style.setProperty('--ci', `${((1 - enter) * 9 + leave * 4).toFixed(2)}%`);
 
   for (const st of s.steps) {
     const f = 0.06;
@@ -134,27 +135,86 @@ function renderScene(s) {
     const dir = p < st.a + f ? 1 : -1;
     st.el.style.opacity = o.toFixed(3);
     const base = isMobile() ? '' : 'translateY(-50%) ';
-    st.el.style.transform = `${base}translateY(${((1 - o) * 40 * dir).toFixed(1)}px)`;
+    st.el.style.transform = `${base}translateY(${((1 - o) * 26 * dir).toFixed(1)}px)`;
+    st.el.style.filter = o > 0.99 ? 'none' : `blur(${((1 - o) * 10).toFixed(1)}px)`;
   }
 }
 
-// ---- hero copy (DOM side; the 3D lives in hero3d.js) ----
+// ---- hero: layered product images, depth parallax ----
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hero = $('#hero');
 const heroTitle = $('.hero-title'), heroCopy = $('.hero-copy'), heroQuote = $('.hero-quote'),
-      heroFade = $('.hero-fade'), hint = $('.scroll-hint');
-export const heroState = { p: 0 };
+      heroFade = $('.hero-fade'), hint = $('.scroll-hint'), heroCookie = $('.hero-cookie');
+const l1 = $('.hero-title .l1');
+const floaters = $$('.fl').map(el => ({ el, depth: +el.dataset.depth, rot: +el.dataset.rot }));
+// split the title into characters for the intro
+$$('.hero-title .l1, .hero-title .l2 em').forEach(el => {
+  let i = el.closest('.l2') ? 6 : 0;
+  el.innerHTML = [...el.textContent].map(c => c === ' ' ? ' ' : `<span class="ch" style="--i:${i++}">${c}</span>`).join('');
+});
+const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return;
+  mouse.tx = e.clientX / innerWidth - 0.5; mouse.ty = e.clientY / innerHeight - 0.5;
+});
+let hp = 0;
 function renderHero() {
-  const p = progressOf(hero);
-  heroState.p = p;
-  const out = smooth(0.05, 0.4, p);
-  heroTitle.style.transform = `translateY(${(-out * 18).toFixed(2)}vh) scale(${(1 + out * 0.15).toFixed(3)})`;
-  heroTitle.style.opacity = (1 - out).toFixed(3);
-  heroCopy.style.opacity = (1 - smooth(0.02, 0.22, p)).toFixed(3);
-  heroCopy.style.transform = `translateY(${(smooth(0.02, 0.22, p) * -40).toFixed(1)}px)`;
-  hint.style.opacity = (0.8 * (1 - smooth(0, 0.08, p))).toFixed(3);
-  const q = smooth(0.38, 0.55, p) * (1 - smooth(0.74, 0.86, p));
+  if (hero.getBoundingClientRect().bottom < 0) return;
+  hp += (progressOf(hero) - hp) * 0.18;
+  const p = hp;
+  mouse.x += (mouse.tx - mouse.x) * 0.05; mouse.y += (mouse.ty - mouse.y) * 0.05;
+
+  const out = smooth(0.04, 0.42, p);
+  heroTitle.style.transform = `translate3d(${(mouse.x * -10).toFixed(1)}px, ${(-out * 8 + mouse.y * -0.6).toFixed(2)}vh, 0)`;
+  heroTitle.style.opacity = (1 - out * 0.95).toFixed(3);
+  l1.style.setProperty('--ls', `${(-0.045 + out * 0.06).toFixed(4)}em`);
+
+  // the cookie rises gently, turns a few degrees and comes closer
+  const near = smooth(0, 0.75, p);
+  const sc = 1 + near * 0.22 + smooth(0.75, 1, p) * 0.35;
+  const side = innerWidth > 700 ? smooth(0.28, 0.6, p) * (1 - smooth(0.8, 1, p)) * -13 : 0;
+  heroCookie.style.transform = `translate(-50%, -48%) translate3d(calc(${side.toFixed(2)}vw + ${(mouse.x * 14).toFixed(1)}px), ${(-near * 4 + mouse.y * 1).toFixed(2)}vh, 0) rotate(${(-near * 9).toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+  heroCookie.style.opacity = (1 - smooth(0.82, 1, p)).toFixed(3);
+
+  for (const f of floaters) {
+    const y = -p * f.depth * 70, x = mouse.x * f.depth * 26, my = mouse.y * f.depth * 18;
+    f.el.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, calc(${y.toFixed(2)}vh + ${my.toFixed(1)}px), 0) rotate(${(f.rot + p * f.depth * 50).toFixed(2)}deg)`;
+  }
+
+  heroCopy.style.opacity = (1 - smooth(0.02, 0.2, p)).toFixed(3);
+  heroCopy.style.transform = `translateY(${(smooth(0.02, 0.2, p) * -24).toFixed(1)}px)`;
+  hint.style.opacity = (0.7 * (1 - smooth(0, 0.06, p))).toFixed(3);
+  const q = smooth(0.4, 0.56, p) * (1 - smooth(0.74, 0.86, p));
   heroQuote.style.opacity = q.toFixed(3);
+  heroQuote.style.filter = q > 0.99 ? 'none' : `blur(${((1 - q) * 8).toFixed(1)}px)`;
   heroFade.style.opacity = smooth(0.84, 1, p).toFixed(3);
+}
+
+// ---- hero snow: few, tiny, slow ----
+const snow = $('#snow'), sctx = snow.getContext('2d');
+const flakes = Array.from({ length: 90 }, () => ({
+  x: Math.random(), y: Math.random(), r: 0.5 + Math.random() * 1.6,
+  v: 0.00004 + Math.random() * 0.00011, w: Math.random() * 6, a: 0.2 + Math.random() * 0.45,
+}));
+function sizeSnow() {
+  const d = Math.min(devicePixelRatio || 1, 2);
+  snow.width = snow.clientWidth * d; snow.height = snow.clientHeight * d;
+}
+let lastT = performance.now();
+function renderSnow(t) {
+  const dt = Math.min(50, t - lastT); lastT = t;
+  if (hero.getBoundingClientRect().bottom < 0) return;
+  const W = snow.width, H = snow.height, d = W / (snow.clientWidth || 1);
+  sctx.clearRect(0, 0, W, H);
+  sctx.fillStyle = '#FBEBD8';
+  for (const f of flakes) {
+    if (!reduceMotion) { f.y += f.v * dt; f.x += Math.sin(t * 0.0004 + f.w) * 0.00002 * dt; }
+    if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
+    sctx.globalAlpha = f.a;
+    const y = ((f.y - hp * 0.3) % 1 + 1) % 1;
+    sctx.beginPath(); sctx.arc(f.x * W, y * H, f.r * d, 0, 6.283); sctx.fill();
+  }
+  sctx.globalAlpha = 1;
 }
 
 // ---- horizontal menu ----
@@ -176,8 +236,8 @@ function renderMenu() {
   for (const c of cards) {
     const b = c.getBoundingClientRect();
     const d = (b.left + b.width / 2 - cx) / innerWidth; // -1..1
-    c.style.setProperty('--y', `${(d * d * 60).toFixed(1)}px`);
-    c.style.setProperty('--r', `${(d * 6).toFixed(2)}deg`);
+    c.style.setProperty('--y', `${(d * d * 28).toFixed(1)}px`);
+    c.style.setProperty('--r', `${(d * 2).toFixed(2)}deg`);
   }
 }
 
@@ -249,7 +309,7 @@ function updateCart() {
     : next ? `Thêm ${next.min - t.qty} chiếc nữa để được giảm ${next.pct}%.` : 'Bạn đã đạt mức giảm cao nhất 15% 🎉';
   $('#pill-qty').textContent = t.qty;
   $('#pill-total').textContent = vnd(t.total);
-  $('#cart-pill').classList.toggle('show', t.qty > 0 && !nearOrder);
+  $('#cart-pill').classList.toggle('show', t.qty > 0 && !nearOrder && pastMenu);
 }
 
 function orderText() {
@@ -288,7 +348,7 @@ if (igDM) $('#contact-note').textContent = 'Bấm nút trên: đơn được sao
 else if (links.length) $('#contact-note').textContent = 'Bấm "Sao chép đơn hàng", rồi dán vào tin nhắn gửi Hunny. Hunny sẽ xác nhận lịch giao & phí ship.';
 
 // hide pill while the order section is on screen
-let nearOrder = false;
+let nearOrder = false, pastMenu = false;
 new IntersectionObserver(([e]) => { nearOrder = e.isIntersecting; updateCart(); }, { threshold: 0.15 }).observe($('#order'));
 
 // ------------------------------------------------------------
@@ -319,32 +379,52 @@ $$('.reveal').forEach(el => io.observe(el));
 // ------------------------------------------------------------
 //  Loop, resize, loading
 // ------------------------------------------------------------
-function frame() {
+let lenis = null;
+function frame(t) {
+  lenis?.raf(t);
   renderHero();
+  renderSnow(t);
   scenes.forEach(renderScene);
   renderMenu();
   renderLook();
+  const pm = hsec.getBoundingClientRect().top < innerHeight * 0.4;
+  if (pm !== pastMenu) { pastMenu = pm; updateCart(); }
   requestAnimationFrame(frame);
 }
 
-function onResize() { sizeCanvases(); layoutMenu(); }
+function onResize() { sizeCanvases(); layoutMenu(); sizeSnow(); }
 addEventListener('resize', onResize);
+
+// in-page links glide with the smooth scroller
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || !lenis) return;
+  const el = document.querySelector(a.getAttribute('href'));
+  if (!el) return;
+  e.preventDefault();
+  lenis.scrollTo(el, { duration: 1.8 });
+});
 
 (async function boot() {
   onResize();
   updateCart();
   requestAnimationFrame(frame);
 
-  // 3D hero (non-blocking: page still works if the CDN is unreachable)
-  const hero3d = import('./hero3d.js').then(m => m.start($('#gl'), heroState)).catch(err => console.warn('3D hero off:', err));
+  // inertial smooth scrolling (the page still works without it)
+  if (!reduceMotion) {
+    import('https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.mjs')
+      .then(({ default: Lenis }) => { lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true, autoRaf: false }); })
+      .catch(err => console.warn('smooth scroll off:', err));
+  }
 
   const bar = $('#loader .bar i');
   const first = scenes[0].seq;
+  const heroImg = $('.hero-cookie img');
+  const heroReady = heroImg.decode ? heroImg.decode().catch(() => {}) : Promise.resolve();
   const tick = () => { bar.style.width = `${Math.min(100, (first.loaded / 24) * 100)}%`; };
   const firstBatch = first.load(6, tick);
-  // reveal once the hero is up and the coarse frames of scene 1 are in (or after 5s)
   await Promise.race([
-    Promise.all([hero3d, new Promise(r => { const t = setInterval(() => { if (first.loaded >= 24) { clearInterval(t); r(); } }, 50); })]),
+    Promise.all([heroReady, new Promise(r => { const t = setInterval(() => { if (first.loaded >= 24) { clearInterval(t); r(); } }, 50); })]),
     new Promise(r => setTimeout(r, 5000)),
   ]);
   document.body.classList.add('ready');
