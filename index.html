@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Hunny — Bánh gừng Giáng Sinh</title>
+  <meta name="description" content="Hunny — bánh gừng thủ công vẽ icing bằng tay cho mùa Giáng Sinh. 10 hình bánh, mua nhiều giảm thêm.">
+  <meta name="theme-color" content="#3A0A12">
+  <meta property="og:title" content="Hunny has come — Christmas Menu">
+  <meta property="og:description" content="Bánh gừng thủ công cho mùa Giáng Sinh. 10 hình bánh, từ 11k.">
+  <meta property="og:image" content="assets/photos/hunny-product-01-gingerbread-man.jpg">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,300;1,9..144,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body>
+
+<div id="loader" aria-hidden="true">
+  <span class="logo"></span>
+  <div class="bar"><i></i></div>
+</div>
+
+<header class="nav">
+  <a href="#top" class="logo" aria-label="Hunny"></a>
+  <nav>
+    <a href="#story">Câu chuyện</a>
+    <a href="#menu">Menu</a>
+    <a href="#order" class="btn-pill">Đặt bánh</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- 1 · HERO: Three.js gingerbread -->
+  <section id="hero" class="pin" style="--h:260vh">
+    <div class="sticky">
+      <div class="hero-bg"></div>
+      <h1 class="hero-title" aria-label="Hunny has come.">
+        <span class="l1">Hunny</span>
+        <span class="l2"><em>has come.</em></span>
+      </h1>
+      <canvas id="gl"></canvas>
+      <div class="hero-copy">
+        <p class="eyebrow">Christmas batch · 2026</p>
+        <p class="lede">Bánh gừng thủ công, vẽ icing bằng tay.<br>Nhỏ xinh, giòn thơm — cho mùa Giáng Sinh.</p>
+      </div>
+      <p class="hero-quote"><em>Simple pleasures.</em><br>Thoughtfully baked.</p>
+      <div class="scroll-hint"><span>Cuộn xuống</span><i></i></div>
+      <div class="hero-fade"></div>
+    </div>
+  </section>
+
+  <!-- 2 · SCENE 1: tag macro (scroll-scrubbed frames) -->
+  <section id="story" class="pin scene dark" data-seq="s1" data-count="96" style="--h:420vh">
+    <div class="sticky">
+      <canvas class="scene-bg"></canvas>
+      <div class="scene-frame"><canvas class="scene-fg"></canvas></div>
+      <div class="steps">
+        <div class="step" data-in="0.02" data-out="0.33">
+          <p class="eyebrow">01 · Chiếc thẻ nhỏ</p>
+          <h2>Mỗi túi bánh mang<br><em>một lời chúc nhỏ.</em></h2>
+        </div>
+        <div class="step" data-in="0.36" data-out="0.66">
+          <p class="eyebrow">Small treats</p>
+          <h2>Nướng từng mẻ nhỏ,<br><em>vừa ra lò là gói.</em></h2>
+        </div>
+        <div class="step" data-in="0.69" data-out="1.01">
+          <p class="eyebrow">Hand-iced</p>
+          <h2>Từng đường icing<br><em>đều vẽ bằng tay.</em></h2>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · SCENE 2: cookies orbit -->
+  <section class="pin scene light" data-seq="s2" data-count="95" style="--h:400vh">
+    <div class="sticky">
+      <canvas class="scene-bg"></canvas>
+      <div class="scene-frame"><canvas class="scene-fg"></canvas></div>
+      <div class="steps">
+        <div class="step" data-in="0.02" data-out="0.34">
+          <p class="eyebrow">02 · Christmas Menu</p>
+          <h2>Mười hình bánh<br><em>cho mười kiểu vui.</em></h2>
+        </div>
+        <div class="step" data-in="0.37" data-out="0.68">
+          <p class="eyebrow">Gingy · Cây thông · Găng tay · Bông tuyết</p>
+          <h2>Giòn tan, thơm gừng,<br><em>ngọt vừa đủ.</em></h2>
+        </div>
+        <div class="step" data-in="0.71" data-out="1.01">
+          <p class="eyebrow">Chỉ từ</p>
+          <h2 class="big-price"><em>11k</em> / chiếc</h2>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · MENU: horizontal pinned scroll -->
+  <section id="menu" class="pin hscroll">
+    <div class="sticky">
+      <div class="menu-head">
+        <h2 class="script">Christmas Menu</h2>
+        <p>Chọn bánh bạn thích — <strong>mua nhiều giảm thêm</strong> tới 15%.</p>
+      </div>
+      <div class="track" id="track"></div>
+      <div class="hprogress"><i></i></div>
+    </div>
+  </section>
+
+  <!-- 5 · SCENE 3: gift dolly -->
+  <section class="pin scene green" data-seq="s3" data-count="45" style="--h:260vh">
+    <div class="sticky">
+      <canvas class="scene-bg"></canvas>
+      <div class="scene-frame"><canvas class="scene-fg"></canvas></div>
+      <div class="steps">
+        <div class="step" data-in="0.02" data-out="0.5">
+          <p class="eyebrow">03 · Gift a little joy</p>
+          <h2>Gói sẵn thành quà,<br><em>chỉ việc trao tay.</em></h2>
+        </div>
+        <div class="step" data-in="0.53" data-out="1.01">
+          <p class="eyebrow">Cho đồng nghiệp · bạn bè · gia đình</p>
+          <h2>Một túi nhỏ,<br><em>thương to.</em></h2>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · LOOKBOOK: parallax columns -->
+  <section id="lookbook">
+    <div class="look-title">
+      <p class="eyebrow">Cookie &amp; warm milk</p>
+      <h2 class="reveal">Một chút ngọt ngào<br><em>cho những ngày cuối năm.</em></h2>
+    </div>
+    <div class="cols">
+      <div class="col" data-speed="-0.12">
+        <img src="assets/photos/hunny-product-01-gingerbread-man.jpg" alt="Bánh gừng hình người" loading="lazy">
+        <img src="assets/photos/hunny-photo-01-green-milk-bath.jpg" alt="Bánh gừng và sữa" loading="lazy">
+        <img src="assets/photos/hunny-product-05-star.jpg" alt="Bánh ngôi sao" loading="lazy">
+        <img src="assets/photos/hunny-product-08-snowman.jpg" alt="Bánh người tuyết" loading="lazy">
+      </div>
+      <div class="col" data-speed="0.1">
+        <img src="assets/photos/hunny-product-02-christmas-tree.jpg" alt="Bánh cây thông" loading="lazy">
+        <img src="assets/photos/hunny-photo-02-green-gift-bags.jpg" alt="Túi quà bánh gừng" loading="lazy">
+        <img src="assets/photos/hunny-product-06-bell.jpg" alt="Bánh chuông" loading="lazy">
+      </div>
+      <div class="col" data-speed="-0.2">
+        <img src="assets/photos/hunny-product-03-santa-mitten.jpg" alt="Bánh găng tay" loading="lazy">
+        <img src="assets/photos/hunny-photo-03-burgundy-milk-trees-fixed.jpg" alt="Bánh cây thông với sữa" loading="lazy">
+        <img src="assets/photos/hunny-product-04-snowflake.jpg" alt="Bánh bông tuyết" loading="lazy">
+        <img src="assets/photos/hunny-product-07-candy-cane.jpg" alt="Bánh kẹo gậy" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · ORDER -->
+  <section id="order">
+    <div class="order-wrap">
+      <div class="order-left">
+        <p class="eyebrow">Mua nhiều · giảm thêm</p>
+        <h2 class="reveal">Đặt càng nhiều,<br><em>tiết kiệm càng nhiều.</em></h2>
+        <div class="tiers">
+          <div class="tier" data-min="20"><b>8<small>%</small></b><span>từ 20 chiếc</span></div>
+          <div class="tier" data-min="50"><b>10<small>%</small></b><span>từ 50 chiếc</span></div>
+          <div class="tier" data-min="100"><b>15<small>%</small></b><span>từ 100 chiếc</span></div>
+        </div>
+        <div class="meter"><i></i><span class="m20"></span><span class="m50"></span></div>
+        <p class="hint" id="hint">Chọn bánh ở menu phía trên để bắt đầu.</p>
+      </div>
+      <div class="order-card">
+        <h3>Đơn của bạn</h3>
+        <ul id="cart-list"><li class="empty">Chưa có bánh nào.</li></ul>
+        <dl class="totals">
+          <div><dt>Số lượng</dt><dd id="t-qty">0 chiếc</dd></div>
+          <div><dt>Tạm tính</dt><dd id="t-sub">0đ</dd></div>
+          <div><dt>Giảm giá</dt><dd id="t-disc">—</dd></div>
+          <div class="grand"><dt>Thành tiền</dt><dd id="t-total">0đ</dd></div>
+        </dl>
+        <button class="btn" id="copy-order" disabled>Sao chép đơn hàng</button>
+        <div class="contacts" id="contacts"></div>
+        <p class="small" id="contact-note">Sao chép đơn rồi nhắn cho Hunny qua fanpage — Hunny sẽ xác nhận lịch giao &amp; phí ship.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span class="logo big"></span>
+  <p class="script">Bánh nhỏ. Thương to.</p>
+  <p class="small">© 2026 Hunny · Christmas batch</p>
+</footer>
+
+<a href="#order" class="cart-pill" id="cart-pill"><span id="pill-qty">0</span> chiếc · <b id="pill-total">0đ</b></a>
+<div class="toast" id="toast"></div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
